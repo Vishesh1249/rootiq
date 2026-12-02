@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ROOT IQ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  --bg:#f1f7f3;--card:#fff;--tx:#14301f;--mu:#5b7566;--g:#2f9e5b;--g2:#d9f2e3;
+  --b:#4aa8d8;--bd:#e0ebe4;--r:#d64545;--y:#e5a50a;--sh:0 2px 10px rgba(20,60,35,.08)
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1a14;--card:#16251c;--tx:#e6f3ea;--mu:#93ad9d;--g2:#1e3a2a;
+  --bd:#25382c;--sh:0 2px 10px rgba(0,0,0,.4)
+}}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{margin:0 0 8px}h2{font-size:19px}h3{font-size:14px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.wrap{max-width:980px;margin:0 auto;padding:14px 14px calc(30px + env(safe-area-inset-bottom,0px))}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.logo{font-weight:800;font-size:20px;color:var(--g)}
+.sp{flex:1}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;box-shadow:var(--sh);margin-bottom:14px}
+.grid{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+button{background:var(--g);color:#fff;border:0;border-radius:10px;padding:9px 15px;font:inherit;font-weight:600;cursor:pointer;transition:.2s}
+button:hover{filter:brightness(1.08)}
+button.ghost{background:var(--g2);color:var(--g)}
+button.stop{background:var(--r)}
+button:disabled{opacity:.45;cursor:not-allowed}
+input{width:100%;padding:9px 11px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;margin:4px 0 8px}
+label{font-size:13px;color:var(--mu)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;background:var(--g2);color:var(--g)}
+.pill.r{background:#fbe3e3;color:var(--r)}.pill.y{background:#fdf0cc;color:#9a6b00}
+.pill.b{background:#dcf0fb;color:#1d79ad}.pill.m{background:var(--bd);color:var(--mu)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mu{color:var(--mu);font-size:13px}
+.big{font-size:42px;font-weight:800;line-height:1.1}
+.wnow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.wicon{font-size:52px;line-height:1}
+.fc{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.fc div{background:var(--bg);border-radius:12px;padding:9px 4px;font-size:13px}
+.fc .d{font-weight:700}.fc .i{font-size:22px;margin:3px 0}.fc .p{color:var(--b);font-weight:700;font-size:12px}
+.fc .t{color:var(--mu);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-top:10px}
+.stats div{background:var(--bg);border-radius:12px;padding:9px;text-align:center;font-size:13px}
+.stats b{display:block;font-size:17px}
+.seg{display:inline-flex;background:var(--g2);border-radius:11px;padding:3px}
+.seg button{background:transparent;color:var(--g);padding:7px 16px;border-radius:9px}
+.seg button.on{background:var(--g);color:#fff}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--r);margin-right:6px}
+.dot.ok{background:var(--g)}
+.statusline{font-size:17px;font-weight:700;margin:6px 0}
+.log{list-style:none;padding:0;margin:8px 0 0;font-size:13px}
+.log li{padding:6px 0;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;gap:8px}
+details{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px 16px;box-shadow:var(--sh)}
+summary{cursor:pointer;font-weight:700;color:var(--g)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+td,th{text-align:left;padding:6px 6px;border-bottom:1px solid var(--bd)}
+th{color:var(--mu)}
+code{background:var(--bg);padding:1px 6px;border-radius:6px;font-size:12.5px}
+.err{color:var(--r);font-size:13px;min-height:18px}
+.ok{color:var(--g)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">🌱 ROOT IQ</div>
+    <span class="pill m" id="locPill">No location</span>
+    <span class="sp"></span>
+    <button class="ghost" onclick="locate(true)">📍 Use my location</button>
+    <button class="ghost" onclick="refreshWx()">🔄 Refresh</button>
+  </header>
+
+  <!-- SEARCH -->
+  <div class="card">
+    <div class="row">
+      <div style="flex:1;min-width:180px">
+        <label>Search a city (if you don't want location access)</label>
+        <input id="q" placeholder="e.g. Bengaluru" onkeydown="if(event.key==='Enter')searchCity()">
+      </div>
+      <button onclick="searchCity()">Search</button>
+    </div>
+    <div class="err" id="msg"></div>
+  </div>
+
+  <!-- WEATHER NOW -->
+  <div class="card" id="wxCard">
+    <h2>Weather now</h2>
+    <div class="wnow">
+      <div class="wicon" id="wIcon">⛅</div>
+      <div>
+        <div class="big" id="wTemp">–°</div>
+        <div id="wDesc" style="font-weight:600">Loading forecast…</div>
+        <div class="mu" id="wPlace">Set your location to see live weather</div>
+      </div>
+    </div>
+    <div class="stats">
+      <div><b id="wHum">–%</b>Humidity</div>
+      <div><b id="wRain">–%</b>Rain chance</div>
+      <div><b id="wWind">–</b>Wind km/h</div>
+      <div><b id="wMm">– mm</b>Rain today</div>
+      <div><b id="wFeel">–°</b>Feels like</div>
+    </div>
+  </div>
+
+  <!-- FORECAST -->
+  <div class="card" id="fcCard">
+    <h2>7-day forecast</h2>
+    <div class="fc" id="fc7"><div class="mu">–</div></div>
+  </div>
+
+  <!-- SMART DECISION: why forecasting matters -->
+  <div class="card" id="smartCard">
+    <h2>🧠 Forecast-driven decision</h2>
+    <div class="statusline" id="smartCall">–</div>
+    <div class="mu" id="smartWhy">Set your location to see today's smart call.</div>
+    <div class="stats">
+      <div><b id="smRain">–%</b>Rain chance today</div>
+      <div><b id="smMm">– mm</b>Expected rain</div>
+      <div><b id="smSkip">0</b>Skips (all time)</div>
+      <div><b id="smSaved">0 L</b>Water saved</div>
+    </div>
+    <div class="mu" id="smImpact" style="margin-top:10px">–</div>
+    <div class="mu" style="margin-top:8px">
+      ☔ <b>Rain forecast prevents needless watering</b> → saves water, saves pump wear, prevents waterlogging.
+      ☀️ <b>Dry forecast + soil check</b> → waters only when the crop actually needs it.
+      📈 <b>7-day outlook</b> → plan the week instead of guessing.
+    </div>
+  </div>
+
+  <!-- CROP + SOIL PROFILE -->
+  <div class="card" id="profCard">
+    <h2>Crop &amp; soil profile</h2>
+    <div class="row" style="gap:14px;align-items:flex-end">
+      <label style="margin:0">Soil type<br><select id="soilSel" style="padding:8px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit" onchange="setSoil(this.value)"><option value="Sandy">Sandy</option><option value="Loamy">Loamy</option><option value="Clay">Clay</option></select></label>
+      <label style="margin:0">Crop<br><select id="cropSel" style="padding:8px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit" onchange="setCrop(this.value)"></select></label>
+    </div>
+    <div class="row" id="custRow" style="display:none;gap:14px;margin-top:10px">
+      <label style="margin:0">Start below (%)<br><input id="cTh" type="number" min="5" max="90" style="padding:8px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit" style="width:90px" onchange="setCustom()"></label>
+      <label style="margin:0">Stop at (%)<br><input id="cStop" type="number" min="6" max="95" style="padding:8px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit" style="width:90px" onchange="setCustom()"></label>
+    </div>
+    <div class="mu" id="profInfo" style="margin-top:10px">-</div>
+    <div id="profErr" style="color:var(--r);font-size:13px"></div>
+  </div>
+
+  <!-- MOISTURE + RAIN PIE CHARTS -->
+  <div class="card" id="moistCard">
+    <h2>📊 Moisture & rain — irrigation drivers</h2>
+    <div class="mu" style="background:var(--bg);border-left:4px solid var(--r);padding:7px 10px;border-radius:8px;margin-bottom:10px">
+      <b id="ruleTop">-</b>
+    </div>
+    <div class="row" style="justify-content:space-around;align-items:flex-start">
+      <div style="text-align:center">
+        <svg id="soilPie" viewBox="0 0 42 42" width="150" height="150"></svg>
+        <div class="mu" id="moistBadge">–</div>
+        <b style="font-size:13px">Soil moisture</b>
+      </div>
+      <div style="text-align:center">
+        <svg id="rainPie" viewBox="0 0 42 42" width="150" height="150"></svg>
+        <div class="mu">Rain forecast</div>
+        <b style="font-size:13px">Chance today</b>
+      </div>
+    </div>
+    <div class="mu" id="moistNote" style="margin-top:10px">–</div>
+  </div>
+
+  <div class="grid">
+    <!-- IRRIGATION -->
+    <div class="card">
+      <h2>Irrigation</h2>
+      <div style="background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:9px 11px;font-size:13.5px;margin-bottom:8px;line-height:1.7">
+        <b>📏 Irrigation rules:</b><br>
+        <span style="color:var(--g)"><span id="ruleA">-</span></span><br>
+        <span style="color:var(--r)"><b id="ruleB">-</b></span><br>
+        <span style="color:var(--b)">☔ Rain forecast ≥60% → skip watering · 30–59% → half duration</span>
+      </div>
+      <div class="statusline" id="irrStatus">Pump: <span class="pill m">IDLE</span></div>
+      <div class="mu" id="irrSub">—</div>
+      <div class="stats">
+        <div><b id="lastIrr">Never</b>Last irrigated</div>
+        <div><b id="todayIrr">0 min</b>Irrigated today</div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <span class="mu">Mode:</span>
+        <div class="seg">
+          <button id="mAuto" class="on" onclick="setMode('auto')">🤖 Auto</button>
+          <button id="mMan" onclick="setMode('manual')">✋ Manual</button>
+        </div>
+      </div>
+      <div class="mu" id="autoWhy" style="margin-top:8px">—</div>
+      <div class="row" style="margin-top:12px">
+        <button id="btnStart" onclick="startIrr('manual')">▶ Start watering</button>
+        <button id="btnStop" class="stop" onclick="stopPump()">🛑 Stop pump</button>
+        <label style="margin:0">Duration
+          <input id="dur" type="number" min="1" max="60" value="15" style="width:64px;margin:2px 0 0" onchange="setDur(this.value)">
+        </label>
+        <label style="margin:0">Flow L/min
+          <input id="flow" type="number" min="1" max="50" value="5" style="width:64px;margin:2px 0 0" onchange="setFlow(this.value)">
+        </label>
+      </div>
+      <div class="mu" id="stopMsg" style="margin-top:8px"></div>
+      <h3 style="margin-top:14px">Recent runs</h3>
+      <ul class="log" id="log"><li class="mu">No runs yet</li></ul>
+    </div>
+
+    <!-- DEVICE -->
+    <div class="card">
+      <h2>ESP32 device</h2>
+      <div class="statusline"><span class="dot" id="devDot"></span><span id="devState">Not connected</span></div>
+      <div class="stats" id="devStats" style="display:none">
+        <div><b id="devSoil">–%</b>Soil moisture</div>
+        <div><b id="devRssi">–</b>Wi-Fi signal</div>
+        <div><b id="devPump">–</b>Pump on device</div>
+      </div>
+      <label>Device address — easiest is <code>rootiq.local</code>, or the IP from Serial Monitor (192.168.x.x). ESP32 and this device must be on the <b>same Wi-Fi</b>.</label>
+      <input id="devIp" placeholder="rootiq.local">
+      <div class="row">
+        <button onclick="connectDev()">🔌 Connect</button>
+        <button class="ghost" onclick="disconnectDev()">Disconnect</button>
+      </div>
+      <div class="err" id="devErr"></div>
+      <div class="mu" id="devNote">Web-only mode: controls are simulated until an ESP32 is connected.</div>
+    </div>
+  </div>
+
+  <!-- SETUP -->
+  <details>
+    <summary>⚙️ Arduino / ESP32 setup</summary>
+    <p class="mu">Flash <a href="ROOTIQ_ESP32.ino">ROOTIQ_ESP32.ino</a> to your ESP32 (Arduino IDE + <b>ArduinoJson v7</b> library), put your Wi-Fi name/password and location coordinates at the top of the file. Then just type <code>rootiq.local</code> above and press Connect (or use the IP shown in the Serial Monitor).</p>
+    <p class="mu"><b>Note:</b> if you flashed an older copy of the sketch, reflash this latest one — it contains <b>your FC-28 sensor code</b> (pin 34) plus <code>rootiq.local</code>, browser CORS support, the <b>30% stop rule</b>, and one-time calibration.</p>
+    <p class="mu"><b>1-time calibration (fixes "pump runs even in water"):</b> Serial Monitor (115200, Newline) → sensor in open air type <code>a</code> Send → sensor in water type <code>w</code> Send. Saved to flash, survives reboot.</p>
+    <h3>Wiring</h3>
+    <table>
+      <tr><th>Part</th><th>ESP32 pin</th></tr>
+      <tr><td>Relay module IN (pump)</td><td><code>GPIO 26</code></td></tr>
+      <tr><td>Capacitive soil sensor AO</td><td><code>GPIO 34</code></td></tr>
+      <tr><td>Relay VCC / sensor VCC</td><td><code>5V</code> (sensor via 3V3 if it's a 3.3V board)</td></tr>
+      <tr><td>Common ground</td><td><code>GND</code></td></tr>
+    </table>
+    <h3 style="margin-top:12px">HTTP API exposed by the ESP32</h3>
+    <table>
+      <tr><th>Endpoint</th><th>Does</th></tr>
+      <tr><td><code>GET /status</code></td><td>Soil %, <b>DRY/WET</b> condition, pump state, auto mode, RSSI, rain %</td></tr>
+      <tr><td><code>GET /on?min=15</code></td><td>Start pump (auto-stops after min)</td></tr>
+      <tr><td><code>GET /off</code></td><td>Stop pump now and pause auto mode</td></tr>
+      <tr><td><code>GET /auto?set=1</code></td><td>Enable / <code>set=0</code> disable on-device auto mode</td></tr>
+      <tr><td><code>GET /cal</code></td><td>Live raw ADC + calibration points (<code>air</code>/<code>water</code>)</td></tr>
+    </table>
+    <p class="mu">The device keeps watering on its own even if this page is closed: it reads the soil sensor, checks Open-Meteo rain chance and skips watering when rain is coming.</p>
+  </details>
+
+</div>
+
+<script>
+const KEY='rootiq_v2', H=36e5, D=864e5;
+let S=load(), W=null, lastWx=0, lastAuto=0, lastPoll=0;
+let dev={ok:false,ip:'',soil:null,cond:null,pump:false,auto:true,rssi:null};
+
+const WC={0:['Clear','☀️'],1:['Mainly clear','🌤'],2:['Partly cloudy','⛅'],3:['Overcast','☁️'],
+45:['Fog','🌫'],48:['Fog','🌫'],51:['Drizzle','🌦'],53:['Drizzle','🌦'],55:['Drizzle','🌦'],
+56:['Freezing drizzle','🌧'],57:['Freezing drizzle','🌧'],61:['Light rain','🌧'],63:['Rain','🌧'],
+65:['Heavy rain','🌧'],66:['Freezing rain','🌧'],67:['Freezing rain','🌧'],71:['Light snow','🌨'],
+73:['Snow','🌨'],75:['Heavy snow','🌨'],77:['Snow grains','🌨'],80:['Showers','🌦'],
+81:['Showers','🌧'],82:['Violent showers','⛈'],85:['Snow showers','🌨'],86:['Snow showers','🌨'],
+95:['Thunderstorm','⛈'],96:['Thunderstorm','⛈'],99:['Thunderstorm','⛈']};
+const wc=c=>WC[c]||['Unknown','⛅'];
+
+function def(){return{loc:null,ip:'',mode:'auto',dur:15,flow:5,soilTh:30,stopTh:45,crop:'Tomato',soil:'Loamy',cTh:30,cStop:45,on:false,start:0,endBy:0,lastEnd:0,log:[],skips:0,saved:0,skipDay:'',demoSoil:28}}
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x)return Object.assign(def(),x)}catch(e){}return def()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const $=s=>document.querySelector(s);
+function msg(t){$('#msg').textContent=t||''}
+function ago(t){if(!t)return'Never';const d=Date.now()-t;
+  if(d<60e3)return'Moments ago';if(d<H)return Math.round(d/60e3)+' min ago';
+  if(d<24*H)return Math.round(d/H)+' h ago';return Math.round(d/(24*H))+' d ago'}
+
+/* ---------- crop + soil profile ---------- */
+const CROPS={Tomato:[45,65],Chili:[40,60],Brinjal:[45,65],Cabbage:[50,70],Lettuce:[50,70],Onion:[40,60],Potato:[50,70],Wheat:[35,55],Maize:[40,60],Rice:[70,90],Sugarcane:[55,75],Banana:[55,75],Flowers:[40,60],Lawn:[35,55],Succulents:[15,30]};
+const SOILS={Sandy:5,Loamy:0,Clay:-5};
+const SOILNOTE={Sandy:'Sandy soil drains fast, so thresholds are raised by 5 points.',Loamy:'Loamy soil is balanced, so no adjustment.',Clay:'Clay soil holds water, so thresholds are lowered by 5 points.'};
+function applyProfile(sv){
+  if(S.crop==='Custom'){S.soilTh=cl(+S.cTh||30,5,90);S.stopTh=cl(+S.cStop||S.soilTh+10,S.soilTh+1,95)}
+  else{const c=CROPS[S.crop]||CROPS.Tomato,a=SOILS[S.soil]!=null?SOILS[S.soil]:0;S.soilTh=cl(c[0]+a,5,90);S.stopTh=cl(c[1]+a,S.soilTh+1,95)}
+  if(sv!==false)save();
+  renderProfile();
+}
+function renderProfile(){
+  const cs=$('#cropSel');if(!cs)return;
+  if(!cs.options.length)cs.innerHTML=Object.keys(CROPS).concat('Custom').map(c=>'<option value="'+c+'">'+c+'</option>').join('');
+  cs.value=S.crop;$('#soilSel').value=S.soil;
+  const cu=S.crop==='Custom';$('#custRow').style.display=cu?'flex':'none';
+  if(cu){if(document.activeElement!==$('#cTh'))$('#cTh').value=S.cTh;if(document.activeElement!==$('#cStop'))$('#cStop').value=S.cStop}
+  $('#profInfo').textContent=(cu?'Custom thresholds. ':S.crop+' in '+S.soil+' soil. ')+'Pump starts below '+S.soilTh+'% and stops at '+S.stopTh+'%. '+(cu?'':SOILNOTE[S.soil]);
+  $('#ruleTop').textContent='Rule ('+S.crop+', '+S.soil+'): moisture below '+S.soilTh+'% → pump starts automatically. At '+S.stopTh+'% → pump stops.';
+  $('#ruleA').innerHTML='✅ Moisture <b>below '+S.soilTh+'%</b> → pump starts automatically';
+  $('#ruleB').textContent='🚫 Moisture '+S.soilTh+'% or above → pump stays OFF; a running pump stops at '+S.stopTh+'%';
+}
+function refreshAll(){applyProfile();renderPies();renderSmart();renderIrr()}
+function setSoil(v){if(SOILS[v]==null)return;S.soil=v;refreshAll()}
+function setCrop(v){if(v!=='Custom'&&!CROPS[v])return;S.crop=v;refreshAll()}
+function setCustom(){const a=+$('#cTh').value,b=+$('#cStop').value,e=$('#profErr');
+  if(!(a>=5&&a<=90)||!(b>a&&b<=95)){e.textContent='Start must be 5-90 and Stop must be higher than Start (max 95).';return}
+  e.textContent='';S.cTh=a;S.cStop=b;refreshAll()}
+
+/* ---------- moisture helpers + pie charts ---------- */
+const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+const isLive=()=>dev.ok&&dev.soil!=null;
+const moistVal=()=>isLive()?dev.soil:cl(S.demoSoil==null?28:S.demoSoil,0,100);
+function adjDur(rainPct){
+  if(rainPct>=30&&rainPct<60)return{mins:Math.max(1,Math.round((S.dur||15)/2)),
+    note:', halved because '+rainPct+'% rain is expected later'};
+  return{mins:S.dur||15,note:''};
+}
+function donut(svg,pct,color,center,sub){
+  if(!svg)return;
+  pct=cl(pct,0,100);
+  svg.innerHTML=
+    '<circle cx="21" cy="21" r="15.9155" fill="none" stroke="var(--bd)" stroke-width="5"/>'+
+    '<circle cx="21" cy="21" r="15.9155" fill="none" stroke="'+color+'" stroke-width="5" stroke-linecap="round" stroke-dasharray="'+pct+' '+(100-pct)+'" stroke-dashoffset="25"/>'+
+    '<text x="21" y="20.5" text-anchor="middle" font-size="7" font-weight="800" fill="currentColor">'+center+'</text>'+
+    '<text x="21" y="27" text-anchor="middle" font-size="3.1" fill="var(--mu)">'+sub+'</text>';
+}
+function demoTick(){           /* simulated soil when no device: dries slowly, rises while pumping */
+  if(isLive())return;
+  S.demoSoil=cl((S.demoSoil==null?28:S.demoSoil)+(S.on?0.4:-0.04),0,100);
+}
+function renderPies(){
+  const m=Math.round(moistVal()),th=S.soilTh||20;
+  const col=m<th?'var(--r)':(m<80?'var(--g)':'var(--b)');
+  donut($('#soilPie'),m,col,m+'%',m<th?'DRY':(m<80?'OPTIMAL':'WET'));
+  let rp=0;
+  if(W&&W.daily)rp=Math.max(rainSoon(),W.daily.precipitation_probability_max[0]||0);
+  donut($('#rainPie'),rp,'#4aa8d8',rp+'%','RAIN');
+  $('#moistBadge').textContent=isLive()?'🟢 LIVE sensor':'DEMO — connect ESP32 for live data';
+  $('#moistNote').textContent='Rules: soil below '+th+'% → water · pump STOPS at '+S.stopTh+'% · rain ≥60% → skip irrigation · rain 30–59% → half duration. '+
+    (isLive()?'Reading from your FC-28 sensor.':'Simulated moisture so you can demo the logic without hardware.');
+}
+
+/* ---------- weather ---------- */
+async function loadWeather(lat,lon,place){
+  try{
+    const u='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+
+      '&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m'+
+      '&hourly=precipitation_probability'+
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum'+
+      '&timezone=auto&forecast_days=7';
+    const r=await fetch(u);if(!r.ok)throw 0;
+    W=await r.json();lastWx=Date.now();
+    if(place){S.loc={lat,lon,name:place};save()}
+    renderWx();msg('');
+  }catch(e){msg('Could not load weather. Check your internet connection.')}
+}
+function renderWx(){
+  if(!W||!W.current)return;
+  const c=W.current,d=W.daily,n=new Date(W.current.time+':00');
+  $('#wTemp').textContent=Math.round(c.temperature_2m)+'°C';
+  $('#wDesc').textContent=wc(c.weather_code)[0];
+  $('#wIcon').textContent=wc(c.weather_code)[1];
+  $('#wPlace').textContent=(S.loc?S.loc.name+' · ':'')+'Updated '+new Date(lastWx).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  $('#wHum').textContent=Math.round(c.relative_humidity_2m)+'%';
+  $('#wRain').textContent=rainSoon()+'%';
+  $('#wWind').textContent=Math.round(c.wind_speed_10m);
+  $('#wMm').textContent=(d.precipitation_sum[0]||0)+' mm';
+  $('#wFeel').textContent=Math.round(c.apparent_temperature)+'°C';
+  let h='';
+  for(let i=0;i<7&&i<d.time.length;i++){
+    const dt=new Date(d.time[i]+'T12:00:00'),[desc,ic]=wc(d.weather_code[i]);
+    h+='<div><div class="d">'+(i===0?'Today':dt.toLocaleDateString([],{weekday:'short'}))+'</div>'+
+       '<div class="i" title="'+desc+'">'+ic+'</div>'+
+       '<div class="p">'+(d.precipitation_probability_max[i]||0)+'%</div>'+
+       '<div class="t">'+Math.round(d.temperature_2m_max[i])+'° / '+Math.round(d.temperature_2m_min[i])+'°</div></div>';
+  }
+  $('#fc7').innerHTML=h;
+  renderSmart();
+}
+function rainSoon(){
+  if(!W||!W.hourly||!W.hourly.time)return W&&W.daily?(W.daily.precipitation_probability_max[0]||0):0;
+  const now=new Date();let h=W.hourly.time.findIndex(t=>new Date(t)>now);
+  if(h<0)h=0;let mx=0;
+  for(let i=h;i<h+6&&i<W.hourly.precipitation_probability.length;i++)
+    mx=Math.max(mx,W.hourly.precipitation_probability[i]||0);
+  if(!mx&&W.daily)mx=W.daily.precipitation_probability_max[0]||0;
+  return Math.round(mx);
+}
+function refreshWx(){
+  if(!S.loc){locate(true);return}
+  msg('Refreshing…');loadWeather(S.loc.lat,S.loc.lon,S.loc.name);
+}
+function setLoc(lat,lon,name,approx){
+  S.loc={lat,lon,name,approx:!!approx};save();
+  $('#locPill').textContent='📍 '+name+(approx?' (approx.)':'');
+  msg('');
+  loadWeather(lat,lon,name);
+}
+async function reverseName(lat,lon){
+  try{
+    const r=await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+lat+'&longitude='+lon+'&localityLanguage=en');
+    const j=await r.json();
+    const nm=[j.city||j.locality,j.principalSubdivision].filter(Boolean).join(', ');
+    if(nm)return nm;
+  }catch(e){}
+  return 'Current location';
+}
+async function ipLocate(){
+  const r=await fetch('https://ipwho.is/');
+  const j=await r.json();
+  if(j.success===false||typeof j.latitude!=='number')throw 0;
+  const name=[j.city,j.region].filter(Boolean).join(', ')||'Approximate location';
+  setLoc(j.latitude,j.longitude,name,true);
+}
+function locate(tryGeo){
+  msg('Detecting location…');
+  const goIp=(denied)=>{
+    ipLocate().then(()=>{
+      if(denied)msg('Location permission blocked — showing approximate location from your IP. (Allow location via the 🔒 icon in the address bar for exact position.)');
+      else msg('');
+    }).catch(()=>{
+      msg('Could not detect location automatically — search a city above.');
+      $('#locPill').textContent='No location';
+    });
+  };
+  if(tryGeo&&navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(async pos=>{
+      const lat=pos.coords.latitude,lon=pos.coords.longitude;
+      const name=await reverseName(lat,lon);
+      setLoc(lat,lon,name,false);
+    },err=>{ goIp(true); },{enableHighAccuracy:false,timeout:6000,maximumAge:600000});
+  }else goIp(false);
+}
+async function searchCity(){
+  const q=$('#q').value.trim();if(!q)return;msg('Searching…');
+  try{
+    const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=1&language=en&format=json');
+    const j=await r.json();
+    if(!j.results||!j.results.length){msg('City not found.');return}
+    const c=j.results[0],name=c.name+(c.admin1?', '+c.admin1:'');
+    $('#locPill').textContent='📍 '+name;
+    loadWeather(c.latitude,c.longitude,name);
+  }catch(e){msg('Search failed — check your connection.')}
+}
+
+/* ---------- irrigation ---------- */
+function setMode(m){
+  S.mode=m;save();
+  $('#mAuto').classList.toggle('on',m==='auto');
+  $('#mMan').classList.toggle('on',m==='manual');
+  if(S.ip)devCall('/auto?set='+(m==='auto'?1:0));
+  renderIrr();
+}
+async function stopPump(){           /* works any time: stops pump, pauses auto so it can't restart */
+  if(S.on)stopIrr('Stopped by user',false);
+  S.mode='manual';save();
+  $('#mAuto').classList.remove('on');$('#mMan').classList.add('on');
+  if(S.ip){await devCall('/auto?set=0');await devCall('/off')}
+  renderIrr();
+  $('#stopMsg').textContent='🛑 Pump stopped. Auto mode is paused — tap 🤖 Auto to resume automatic watering.';
+}
+function setDur(v){v=+v;if(v>=1&&v<=60){S.dur=v;save();renderSmart()}}
+function setFlow(v){v=+v;if(v>=1&&v<=50){S.flow=v;save();renderSmart()}}
+function startIrr(mode,mins){
+  const m=Math.round(moistVal());
+  if(m>=S.soilTh){                    /* crop+soil threshold: at/above it the pump stays OFF */
+    if(S.on)stopIrr('Moisture at or above threshold');
+    msg('🚫 Moisture '+m+'% (≥'+S.soilTh+'%) — pump stays OFF, soil already has enough water.');
+    return;
+  }
+  if(S.on){msg('Already watering.');return}
+  mins=Math.max(1,Math.min(60,mins||S.dur||15));
+  S.on=true;S.start=Date.now();S.endBy=Date.now()+mins*60e3;
+  S.log.unshift({s:S.start,e:0,min:mins,mode,actual:0,reason:''});
+  if(S.log.length>12)S.log.pop();
+  save();renderIrr();renderSmart();
+  if(S.ip)devCall('/on?min='+mins);
+}
+function stopIrr(reason,send){
+  if(!S.on)return;
+  const actual=Math.max(1,Math.round((Date.now()-S.start)/60e3));
+  S.on=false;S.lastEnd=Date.now();
+  const e=S.log[0];
+  if(e&&!e.e){e.e=Date.now();e.actual=actual;e.reason=reason||''}
+  save();renderIrr();renderSmart();
+  if(S.ip&&send!==false)devCall('/off');
+}
+function renderIrr(){
+  const on=S.on,left=Math.max(0,Math.ceil((S.endBy-Date.now())/60e3));
+  const mNow=Math.round(moistVal());
+  $('#irrStatus').innerHTML='Pump: '+(on?'<span class="pill r">ON · stops in '+left+' min</span>':(mNow>=S.soilTh?'<span class="pill">OFF · moisture '+mNow+'% ≥ '+S.soilTh+'%</span>':'<span class="pill m">IDLE</span>'));
+  $('#btnStart').style.display=on?'none':'';
+  $('#btnStart').disabled=mNow>=S.soilTh;
+  $('#btnStart').title=mNow>=S.soilTh?'Moisture '+mNow+'% is ≥ '+S.soilTh+'% — pump must stay off':'';
+  if(document.activeElement!==$('#dur'))$('#dur').value=S.dur;
+  if(document.activeElement!==$('#flow'))$('#flow').value=S.flow||5;
+  $('#lastIrr').textContent=ago(S.lastEnd);
+  const t0=new Date();t0.setHours(0,0,0,0);
+  const today=S.log.filter(x=>x.s>=t0.getTime()).reduce((a,x)=>a+(x.actual||x.min),0);
+  $('#todayIrr').textContent=today+' min';
+  $('#mAuto').classList.toggle('on',S.mode==='auto');
+  $('#mMan').classList.toggle('on',S.mode==='manual');
+  $('#irrSub').textContent=S.mode==='auto'
+    ? 'Automatic: the engine decides when to water.'
+    : 'Manual: only your Start / Stop buttons control the pump.';
+  $('#log').innerHTML=S.log.length
+    ? S.log.slice(0,6).map(x=>{
+        const d=new Date(x.s);
+        return '<li><span>'+d.toLocaleDateString([],{month:'short',day:'numeric'})+' '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+
+          ' · '+(x.mode||'auto')+(x.reason?' · '+x.reason:'')+'</span><b>'+(x.actual||x.min)+' min</b></li>';
+      }).join('')
+    : '<li class="mu">No runs yet</li>';
+}
+
+/* ---------- smart decision (weather importance) ---------- */
+function dayKey(){return new Date().toDateString()}
+function recordSkip(){
+  if(S.skipDay===dayKey())return false;
+  S.skipDay=dayKey();
+  S.skips=(S.skips||0)+1;
+  S.saved=(S.saved||0)+Math.round((S.dur||15)*(S.flow||5));
+  save();
+  return true;
+}
+function renderSmart(){
+  if(!W||!W.daily||!W.daily.time.length)return;
+  const rp=rainSoon(),tr=W.daily.precipitation_probability_max[0]||0,mm=W.daily.precipitation_sum[0]||0;
+  const call=Math.max(rp,tr);
+  $('#smRain').textContent=call+'%';
+  $('#smMm').textContent=mm+' mm';
+  let c,why;
+  const m=Math.round(moistVal()),a=adjDur(call),src=isLive()?'Live soil ':'Demo soil ';
+  const wet=isLive()&&dev.cond==='WET';
+  if(call>=60){
+    c='<span class="pill b">SKIP IRRIGATION</span>';
+    why='Forecast says '+call+'% rain chance ('+mm+' mm expected) — the field will be watered by rain. Pump stays off: water saved, no waterlogging risk.';
+    recordSkip();
+  }else if(wet){
+    c='<span class="pill m">WAIT</span>';
+    why='Sensor reports WET — soil has enough water, irrigation blocked regardless of percentage.';
+  }else if(m>=S.soilTh){
+    c='<span class="pill">PUMP OFF ✓</span>';
+    why=src+m+'% is at/above the '+S.soilTh+'% threshold ('+S.crop+', '+S.soil+' soil) — pump stays off.'+(call>=30?' Rain forecast ('+call+'%) also says no need to water.':'');
+  }else if(m<S.soilTh){
+    c='<span class="pill">WATER '+a.mins+' min</span>';
+    why=src+m+'% is below your '+S.soilTh+'% threshold'+(call>=30?' and '+call+'% rain is expected later, so the dose is halved':' and rain chance is only '+call+'%')+' — irrigate now.';
+  }else{
+    c='<span class="pill m">WAIT</span>';
+    why=src+m+'% is already at/above '+S.soilTh+'% — no irrigation needed even though rain chance is only '+call+'%.';
+  }
+  $('#smartCall').innerHTML="Today's call: "+c;
+  $('#smartWhy').textContent=why;
+  $('#smSkip').textContent=S.skips||0;
+  $('#smSaved').textContent=(S.saved||0)+' L';
+  const dailyL=(S.dur||15)*(S.flow||5),naive=dailyL*7;
+  const wkAgo=Date.now()-7*D;
+  const runs=S.log.filter(x=>x.s>=wkAgo).length;
+  const actual=Math.min(naive,runs*dailyL),saved=Math.max(0,naive-actual);
+  $('#smImpact').textContent = runs===0
+    ? 'No runs yet this week — with daily watering you would use ~'+naive+' L/week. The forecast will only switch the pump on when the soil really needs it.'
+    : 'This week: '+runs+' watering run(s) instead of daily → ~'+actual+' L used instead of ~'+naive+' L. '+
+      (saved>0?'Forecast awareness saved ~'+saved+' L this week. ':'')+
+      'All-time: '+S.skips+' rain-skip(s), '+(S.saved||0)+' L saved.';
+}
+
+/* ---------- auto engine ---------- */
+function autoCheck(){
+  if(S.mode!=='auto')return;
+  const why=$('#autoWhy');
+  if(S.on){
+    if(Date.now()>S.endBy)stopIrr('Duration completed');
+    else why.textContent='Auto: watering until target/duration reached.';
+    return;
+  }
+  const rp=rainSoon();
+  if(rp>=60){
+    why.textContent='Auto: rain chance '+rp+'% today — watering skipped (water saved).';
+    return;
+  }
+  const m=Math.round(moistVal()),a=adjDur(rp);
+  if(isLive()&&dev.cond==='WET'){
+    why.textContent='Auto: sensor reports WET — irrigation blocked.';
+    return;
+  }
+  if(m>=S.soilTh){
+    why.textContent='Auto: moisture '+m+'% ≥ '+S.soilTh+'% ('+S.crop+', '+S.soil+' soil) → pump stays OFF.';
+    return;
+  }
+  if(m>=S.soilTh){
+    why.textContent='Auto: '+(isLive()?'soil ':'demo soil ')+m+'% ≥ '+S.soilTh+'% — waiting.';
+    return;
+  }
+  if(S.lastEnd&&Date.now()-S.lastEnd<10*60e3){
+    why.textContent='Auto: soil dry but only '+Math.round((Date.now()-S.lastEnd)/60e3)+' min since last run (10 min gap).';
+    return;
+  }
+  why.textContent='Auto: '+(isLive()?'soil ':'demo soil ')+m+'% < '+S.soilTh+'% and rain only '+rp+'% → watering '+a.mins+' min'+a.note+'.';
+  startIrr('auto',a.mins);
+}
+
+/* ---------- ESP32 ---------- */
+async function devCall(path,timeout){
+  if(!S.ip)return null;
+  const ctl=new AbortController();
+  const t=setTimeout(()=>ctl.abort(),timeout||3500);
+  try{
+    const r=await fetch('http://'+S.ip+path,{signal:ctl.signal});
+    clearTimeout(t);
+    if(!r.ok)throw 0;
+    return await r.json();
+  }catch(e){clearTimeout(t);return null}
+}
+async function pollDev(){
+  if(!S.ip)return;
+  const j=await devCall('/status',3000);
+  if(!j){if(dev.ok){dev.ok=false;$('#devDot').classList.remove('ok');$('#devState').textContent='Disconnected';renderDevStats()}
+    $('#devErr').textContent='No response from '+S.ip+'. Check: (1) ESP32 and this device on the SAME Wi-Fi, (2) IP is correct (from Serial Monitor) or use rootiq.local, (3) reflash with the latest ROOTIQ_ESP32.ino.';
+    return;
+  }
+  const first=!dev.ok;
+  dev.ok=true;dev.soil=(typeof j.soil==='number')?j.soil:dev.soil;
+  dev.cond=j.cond||dev.cond;
+  dev.pump=!!j.pump;dev.auto=(j.auto!==false);dev.rssi=(typeof j.rssi==='number')?j.rssi:dev.rssi;
+  $('#devErr').textContent='';
+  $('#devDot').classList.add('ok');
+  $('#devState').textContent='Connected · '+(dev.auto?'auto mode on device':'manual on device');
+  renderDevStats();
+  /* adopt device state (device may auto-start on its own) */
+  if(j.pump&&!S.on){
+    S.on=true;S.start=Date.now();S.endBy=Date.now()+S.dur*60e3;
+    S.log.unshift({s:S.start,e:0,min:S.dur,mode:'device',actual:0,reason:'Started by device'});
+    save();renderIrr();
+  }else if(!j.pump&&S.on&&first===false&&Date.now()-S.start>5000){
+    stopIrr('Stopped by device',false);
+  }
+}
+function renderDevStats(){
+  $('#devStats').style.display=dev.ok?'':'none';
+  if(dev.ok){
+    $('#devSoil').textContent=(dev.soil==null?'–':dev.soil+'%'+(dev.cond?' · '+dev.cond:''));
+    $('#devRssi').textContent=(dev.rssi==null?'–':dev.rssi+' dBm');
+    $('#devPump').textContent=dev.pump?'ON':'off';
+  }
+}
+function connectDev(){
+  const ip=$('#devIp').value.trim();
+  if(!ip){$('#devErr').textContent='Enter the device IP first.';return}
+  S.ip=ip;save();$('#devErr').textContent='Connecting…';
+  devCall('/status',4000).then(j=>{
+    if(j){dev.ok=true;$('#devNote').textContent='Live control enabled.';pollDev();renderIrr()}
+    else{$('#devErr').textContent='No response from '+ip+'. Check: (1) ESP32 and this device on the SAME Wi-Fi, (2) try rootiq.local or the IP from Serial Monitor, (3) reflash with the latest ROOTIQ_ESP32.ino.'}
+  });
+}
+function disconnectDev(){
+  S.ip='';save();dev={ok:false,ip:'',soil:null,cond:null,pump:false,auto:true,rssi:null};
+  $('#devIp').value='';$('#devErr').textContent='';
+  $('#devDot').classList.remove('ok');$('#devState').textContent='Not connected';
+  $('#devNote').textContent='Web-only mode: controls are simulated until an ESP32 is connected.';
+  renderDevStats();
+}
+
+/* ---------- boot & loop ---------- */
+function boot(){
+  applyProfile(false);
+  if(S.loc){
+    $('#locPill').textContent='📍 '+S.loc.name+(S.loc.approx?' (approx.)':'');
+    loadWeather(S.loc.lat,S.loc.lon,S.loc.name);
+  }else locate(true);   /* auto-detect on first visit: GPS first, IP fallback */
+  if(S.ip){$('#devIp').value=S.ip;pollDev()}
+  if(!S.lastEnd&&S.log.length)S.lastEnd=S.log[0].e||S.log[0].s;
+  if(document.activeElement!==$('#dur'))$('#dur').value=S.dur;
+  if(document.activeElement!==$('#flow'))$('#flow').value=S.flow||5;
+  renderIrr();renderSmart();renderPies();
+}
+setInterval(()=>{
+  demoTick();renderPies();                  /* moisture pie (live or demo) */
+  const mm=Math.round(moistVal());
+  if(S.on&&mm>=S.stopTh)stopIrr('Target moisture reached ('+S.stopTh+'%)');   /* STOP rule */
+  if(!S.on){                                /* Start button locked while moisture ≥ 30% */
+    $('#btnStart').disabled=mm>=S.soilTh;
+    $('#btnStart').title=mm>=S.soilTh?'Moisture '+mm+'% is ≥ '+S.soilTh+'% — pump must stay off':'';
+  }
+  if(S.on)renderIrr();                     /* countdown */
+  if(Date.now()-lastPoll>5000&&S.ip){lastPoll=Date.now();pollDev()}
+  if(Date.now()-lastAuto>60000){lastAuto=Date.now();autoCheck();renderSmart();save()}
+  if(W&&Date.now()-lastWx>600000&&S.loc){lastWx=Date.now();loadWeather(S.loc.lat,S.loc.lon,S.loc.name)}
+},1000);
+boot();
+</script>
+</body>
+</html>
